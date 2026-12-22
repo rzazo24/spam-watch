@@ -1,0 +1,21 @@
+# spam-watch
+
+Looks for spam campaigns on Nostr: many throwaway accounts pushing the same domain within an hour. It only reads and writes a local report; it publishes nothing.
+
+Every 15 minutes it reads the newest notes of the relays in `src/config.mjs` (on a busy relay, a sample) and counts accounts per linked domain. When 30 or more accounts link to one within an hour, it checks five signals, and calls it a campaign if three hold and the domain was not already that busy on earlier days:
+
+- most of the notes are replies
+- they repeat the same sentences
+- the accounts follow nobody
+- the domain was registered in the last 90 days (RDAP)
+- it is on [Scam Sniffer's blocklist](https://github.com/scamsniffer/scam-database)
+
+It never opens the links. A verdict is a reason to look, not proof. Not covered: campaigns without a link, and links to well-known sites (`KNOWN`). Signatures are not checked, so it trusts the relays it reads.
+
+```bash
+npm test
+npm start            # one pass
+npm run status       # the sites with most accounts in the last hour
+```
+
+Needs Node 24, no dependencies. State and reports: `~/.local/state/spam-watch/` (or `SPAM_WATCH_STATE`): public keys and note ids of the last day, and three short examples per domain. To run it on a timer, copy `systemd/` to `~/.config/systemd/user/` and `systemctl --user enable --now spam-watch.timer`.

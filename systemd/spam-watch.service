@@ -1,0 +1,10 @@
+[Unit]
+Description=Spam Watch: look for spam campaigns on Nostr relays
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/proyectos/spam-watch
+ExecStart=/usr/bin/env node src/main.mjs
+Nice=10
+TimeoutStartSec=5min

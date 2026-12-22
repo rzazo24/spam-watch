@@ -1,0 +1,14 @@
+{
+  "name": "spam-watch",
+  "private": true,
+  "type": "module",
+  "description": "Watches Nostr relays for spam campaigns: many throwaway accounts pushing the same domain",
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/main.mjs",
+    "status": "node src/main.mjs --status"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}
