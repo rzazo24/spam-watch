@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sentences, site, sites } from '../src/links.mjs'
-import { count, empty, measure, prune } from '../src/tally.mjs'
+import { count, empty, hub, measure, prune } from '../src/tally.mjs'
 import { judge } from '../src/judge.mjs'
+import { onList } from '../src/evidence.mjs'
 import { entry } from '../src/report.mjs'
 
 const now = 1_797_900_000 + 1800
@@ -78,4 +79,37 @@ test('the report never carries a live link', () => {
   const m = measure(s.sites['a.cc'], now), text = entry('a.cc', m, judge(m), s.sites['a.cc'].examples, now)
   assert.doesNotMatch(text, /https?:|a\.cc/)
   assert.match(text, /a\[\.\]cc/)
+})
+
+test('a site that a campaign links to along with its own is not a campaign', () => {
+  const s = empty()
+  count(s, Array.from({ length: 80 }, (_, i) => note(100 + i, `Mine https://camp.cc and https://${i < 40 ? 'relay-a' : 'relay-b'}.org/x`)), 'wss://one', now)
+  count(s, Array.from({ length: 40 }, (_, i) => note(500 + i, 'Other https://other.cc')), 'wss://one', now)
+  count(s, Array.from({ length: 5 }, (_, i) => note(500 + i, 'Both https://other.cc https://camp.cc')), 'wss://one', now)
+  const of = (x) => hub(s, x, measure(s.sites[x], now))
+  assert.deepEqual(['relay-a.org', 'relay-b.org', 'camp.cc', 'other.cc'].map(of), ['camp.cc', 'camp.cc', null, null])
+})
+
+test('two sites with the very same accounts: one stands for both', () => {
+  const s = empty()
+  count(s, Array.from({ length: 40 }, (_, i) => note(100 + i, 'https://a.cc https://b.cc')), 'wss://one', now)
+  assert.deepEqual(['a.cc', 'b.cc'].map((x) => hub(s, x, measure(s.sites[x], now))), [null, 'a.cc'])
+})
+
+test('a big crowd needs only to repeat itself and follow nobody', () => {
+  const m = { keys: Array(300).fill('k'), notes: 300, replies: 0, repeated: 0.9, usual: 20 }
+  assert.equal(judge(m, { follows: 0, asked: 40 }).campaign, true)
+  assert.equal(judge({ ...m, keys: Array(299).fill('k') }, { follows: 0, asked: 40 }).campaign, false)
+  assert.equal(judge({ ...m, repeated: 0.1 }, { follows: 0, asked: 40, ageDays: 80 }).campaign, false, 'news bots')
+})
+
+test('a campaign that goes on for days is still a campaign', () => {
+  const m = { keys: Array(300).fill('k'), notes: 300, replies: 1, repeated: 1, usual: 400 }
+  assert.equal(judge(m, { follows: 0, asked: 40 }).campaign, false)
+  assert.equal(judge(m, { follows: 0, asked: 40 }, 'campaign').campaign, true)
+})
+
+test('a bad page under a big domain does not put the domain on the list', () => {
+  assert.equal(onList(['scam.yahoo.com'], 'yahoo.com', 'finance.yahoo.com'), false)
+  assert.equal(onList(['ai.evmnest.cc'], 'evmnest.cc', 'ai.evmnest.cc'), true)
 })

@@ -5,8 +5,8 @@ import { GROWTH, MIN_KEYS, PAGES, RELAYS } from './config.mjs'
 import { gather } from './evidence.mjs'
 import { judge } from './judge.mjs'
 import { newest } from './relays.mjs'
-import { entry } from './report.mjs'
-import { count, empty, measure, prune } from './tally.mjs'
+import { companion, entry } from './report.mjs'
+import { count, empty, hub, measure, prune } from './tally.mjs'
 
 const dir = process.env.SPAM_WATCH_STATE ?? join(homedir(), '.local/state/spam-watch')
 const file = join(dir, 'state.json')
@@ -34,17 +34,28 @@ for (const r of reads) {
 if (reads.every((r) => !r.notes.length)) { console.error('no relay gave any note'); process.exit(1) }
 prune(state, now)
 
+async function report(text) {
+  await mkdir(join(dir, 'reports'), { recursive: true })
+  await appendFile(join(dir, 'reports', `${new Date(now * 1000).toISOString().slice(0, 10)}.md`), text + '\n')
+}
+
 for (const [s, site] of Object.entries(state.sites)) {
   const m = measure(site, now)
   if (!m || m.keys.length < MIN_KEYS) continue
+  const of = hub(state, s, m)
+  if (of) {
+    const verdict = `same crowd as ${of}`
+    if (site.told?.verdict !== verdict) { await report(companion(s, of, m, now)); console.log(`${s}: ${verdict}`) }
+    site.told = { at: now, seen: now, keys: m.keys.length, verdict }
+    continue
+  }
   // told once; again if it grows a lot, or after a week of silence
   if (site.told && m.keys.length < site.told.keys * GROWTH && now - site.told.seen < 7 * 86400) { site.told.seen = now; continue }
-  const facts = await gather(s, m, RELAYS, now), j = judge(m, facts)
+  const facts = await gather(s, m, RELAYS, now), j = judge(m, facts, site.told?.verdict)
   if (!j.campaign && !j.steady && (facts.follows === null || facts.listed === null)) { console.log(`${s}: some evidence could not be read, next time`); continue }
   const verdict = j.campaign ? 'campaign' : j.steady ? 'steady' : 'not enough signals'
   site.told = { at: now, seen: now, keys: m.keys.length, verdict }
-  await mkdir(join(dir, 'reports'), { recursive: true })
-  await appendFile(join(dir, 'reports', `${new Date(now * 1000).toISOString().slice(0, 10)}.md`), entry(s, m, j, site.examples, now) + '\n')
+  await report(entry(s, m, j, site.examples, now))
   console.log(`${verdict}: ${s}, ${m.keys.length} accounts, ${j.yes} signals`)
 }
 

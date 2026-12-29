@@ -6,6 +6,10 @@ export const PAGES = 6 // of 500 notes, per relay and run: on a busy relay it is
 export const MIN_KEYS = 30
 // …and is a campaign when at least this many of the signals in judge.mjs hold.
 export const MIN_SIGNALS = 3
+// A crowd this big that repeats itself and follows nobody is a campaign even with only those two.
+export const BIG_CROWD = 300
+// A site whose accounts nearly all link to a busier one too is not a campaign of its own: the same crowd links to many places.
+export const SAME_CROWD = 0.8
 export const GROWTH = 3 // told again when it is this many times bigger
 
 // Where everybody links to: pictures, video, social networks, Nostr itself, big press. Never a campaign by themselves.

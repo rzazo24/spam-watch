@@ -10,6 +10,8 @@ Every 15 minutes it reads the newest notes of the relays in `src/config.mjs` (on
 - the domain was registered in the last 90 days (RDAP)
 - it is on [Scam Sniffer's blocklist](https://github.com/scamsniffer/scam-database)
 
+A crowd of 300 or more that repeats itself and follows nobody is a campaign with those two signals alone. When at least 80% of a domain's accounts also link to a busier one, it is reported as the same crowd and judged there: one campaign can link to dozens of innocent sites.
+
 It never opens the links. A verdict is a reason to look, not proof. Not covered: campaigns without a link, and links to well-known sites (`KNOWN`). Signatures are not checked, so it trusts the relays it reads.
 
 ```bash

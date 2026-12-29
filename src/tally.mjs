@@ -1,3 +1,4 @@
+import { SAME_CROWD } from './config.mjs'
 import { sentences, sites } from './links.mjs'
 
 const HOUR = 3600, DAY = 86400
@@ -56,4 +57,19 @@ export function measure(site, now) {
     relays: Object.entries(b.relays).map(([r, k]) => [r, Object.keys(k).length]).sort((x, y) => y[1] - x[1]),
     host: Object.entries(b.hosts).sort((x, y) => y[1] - x[1])[0][0],
   }
+}
+
+const crowd = (site) => new Set(Object.values(site.hours).flatMap((b) => Object.keys(b.keys))) // of the last day
+
+/** The busiest site that nearly all of these accounts link to as well, if it is busier than this one. */
+export function hub(state, name, m) {
+  const size = crowd(state.sites[name]).size
+  let best = null
+  for (const [s, site] of Object.entries(state.sites)) {
+    if (s === name) continue
+    const c = crowd(site)
+    if (c.size < size || (c.size === size && s > name) || c.size <= (best?.size ?? 0)) continue
+    if (m.keys.filter((k) => c.has(k)).length >= m.keys.length * SAME_CROWD) best = { site: s, size: c.size }
+  }
+  return best?.site ?? null
 }
