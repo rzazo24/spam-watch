@@ -1,6 +1,6 @@
 # spam-watch
 
-Looks for spam campaigns on Nostr: many throwaway accounts pushing the same domain within an hour. It only reads and writes a local report; it publishes nothing.
+Looks for spam campaigns on Nostr: many throwaway accounts pushing the same domain within an hour. It only reads and writes a local report; it publishes nothing by itself.
 
 Every 15 minutes it reads the newest notes of the relays in `src/config.mjs` (on a busy relay, a sample) and counts accounts per linked domain. When 30 or more accounts link to one within an hour, it checks five signals, and calls it a campaign if three hold and the domain was not already that busy on earlier days:
 
@@ -20,4 +20,6 @@ npm start            # one pass
 npm run status       # the sites with most accounts in the last hour
 ```
 
-Needs Node 24, no dependencies. State and reports: `~/.local/state/spam-watch/` (or `SPAM_WATCH_STATE`): public keys and note ids of the last day, and three short examples per domain. To run it on a timer, copy `systemd/` to `~/.config/systemd/user/` and `systemctl --user enable --now spam-watch.timer`.
+Needs Node 24; the watcher has no dependencies (`scripts/mute-sets.mjs`, run by hand, uses nostr-tools). State and reports: `~/.local/state/spam-watch/` (or `SPAM_WATCH_STATE`): public keys and note ids of the last day, and three short examples per domain. To run it on a timer, copy `systemd/` to `~/.config/systemd/user/` and `systemctl --user enable --now spam-watch.timer`.
+
+`lists/` holds the accounts of a campaign after a check by hand, one public key per line. `scripts/mute-sets.mjs` publishes such a list as mute sets (NIP-51, kind 30029) with the watcher's own key.
