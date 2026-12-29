@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#14161c"/>
+  <circle cx="256" cy="256" r="236" fill="none" stroke="#2a2e38" stroke-width="8"/>
+  <line x1="331" y1="297" x2="382" y2="348" stroke="#2dd4bf" stroke-width="34" stroke-linecap="round"/>
+  <circle cx="240" cy="206" r="122" fill="#1b1e27" stroke="#2dd4bf" stroke-width="22"/>
+  <g stroke="#e8eaf0" stroke-width="6" opacity="0.55">
+    <line x1="240" y1="206" x2="240.0" y2="132.0"/>
+    <line x1="240" y1="206" x2="304.1" y2="169.0"/>
+    <line x1="240" y1="206" x2="304.1" y2="243.0"/>
+    <line x1="240" y1="206" x2="240.0" y2="280.0"/>
+    <line x1="240" y1="206" x2="175.9" y2="243.0"/>
+    <line x1="240" y1="206" x2="175.9" y2="169.0"/>
+  </g>
+  <g fill="#e8eaf0">
+    <circle cx="240.0" cy="132.0" r="17"/>
+    <circle cx="304.1" cy="169.0" r="17"/>
+    <circle cx="304.1" cy="243.0" r="17"/>
+    <circle cx="240.0" cy="280.0" r="17"/>
+    <circle cx="175.9" cy="243.0" r="17"/>
+    <circle cx="175.9" cy="169.0" r="17"/>
+  </g>
+  <circle cx="240" cy="206" r="30" fill="#f4505f"/>
+  <text x="256" y="436" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="54" letter-spacing="6" fill="#e8eaf0">WATCH</text>
+</svg>
