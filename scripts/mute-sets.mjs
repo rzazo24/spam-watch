@@ -1,6 +1,7 @@
 // Publishes a checked list of accounts as mute sets (NIP-51, kind 30029), signed with the watcher's own key.
 //   node scripts/mute-sets.mjs lists/evmorbit-2026-12-29.txt evmorbit          a rehearsal: sends nothing
 //   node scripts/mute-sets.mjs lists/evmorbit-2026-12-29.txt evmorbit --send
+// With --profile, only the bot's profile and relay list.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -21,7 +22,7 @@ if (!keys.length || !keys.every((k) => /^[0-9a-f]{64}$/.test(k))) throw new Erro
 const day = file.match(/\d{4}-\d\d-\d\d/)?.[0], total = Math.ceil(keys.length / PER_SET), created_at = Math.floor(Date.now() / 1000)
 const about = `Throwaway accounts of the ${name} spam campaign, seen until ${day}. Each one posted its link at least twice; no note without the link and none from before the campaign was found on the relays checked. Made by a program: if your account is here by mistake, reply to this account.`
 const events = [
-  { kind: 0, content: JSON.stringify({ name: 'Spam Watch', about: 'Bot. Publishes mute sets (kind 30029) of spam campaigns on Nostr. Run by rzazo24.', bot: true }), tags: [] },
+  { kind: 0, content: JSON.stringify({ name: 'Spam Watch', about: 'Bot. Publishes mute sets (kind 30029) of spam campaigns on Nostr. Run by nostr:npub1v7nf76fh474q4dnqfjpnkyqsmg439n5uw9x9jdpvzmmgczvrwhcsuhvl8a', bot: true }), tags: [] },
   { kind: 10002, content: '', tags: RELAYS.map((r) => ['r', r, 'write']) },
   ...Array.from({ length: total }, (_, i) => ({
     kind: 30029, content: '',
@@ -31,7 +32,7 @@ const events = [
 
 console.log(`${nip19.npubEncode(me)}: ${keys.length} accounts, ${total} sets`)
 const pool = new SimplePool()
-for (const e of events) {
+for (const e of process.argv.includes('--profile') ? events.slice(0, 2) : events) {
   const label = `kind ${e.kind} ${e.tags.find((t) => t[0] === 'd')?.[1] ?? ''} ${Math.ceil(JSON.stringify(e).length / 1024)} KB`
   if (!send) { console.log(label, e.kind === 0 ? e.content : ''); continue }
   const r = await Promise.allSettled(pool.publish(RELAYS, e).map((p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 15_000))])))
